@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Poster LibraSense - Smart Microclimate & Acoustic Preservation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    width: 1200px;
+    height: 1697px; /* A3 ratio: 1:1.414 */
+    background-color: #FBF8EE;
+    color: #1A382E;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    padding: 50px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Decorative diamond corner accents on whole poster */
+  body::before, body::after {
+    content: "✦";
+    position: absolute;
+    font-size: 16px;
+    color: #D98829;
+  }
+  body::before { top: 20px; left: 24px; }
+  body::after { top: 20px; right: 24px; }
+
+  /* TOP HEADER */
+  .header-section {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+  .brand-title {
+    font-family: 'Anton', 'Impact', sans-serif;
+    font-size: 154px;
+    line-height: 0.88;
+    color: #0B4636;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transform: scaleY(1.08);
+    margin-bottom: 14px;
+  }
+  .banner-pill {
+    background-color: #0B4636;
+    color: #FFFFFF;
+    display: inline-block;
+    padding: 12px 48px;
+    border-radius: 999px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+  }
+
+  /* CARD WRAPPER */
+  .card-frame {
+    background: #FFFDF9;
+    border: 2.5px solid #0B4636;
+    border-radius: 20px;
+    position: relative;
+    padding: 26px 30px;
+    box-shadow: 0 4px 0 #0B4636;
+  }
+  .card-frame::before, .card-frame::after {
+    content: "✦";
+    position: absolute;
+    font-size: 14px;
+    color: #D98829;
+  }
+  .card-frame::before { top: 8px; left: 10px; }
+  .card-frame::after { top: 8px; right: 10px; }
+
+  .section-heading {
+    font-family: 'Anton', 'Impact', sans-serif;
+    font-size: 30px;
+    color: #0B4636;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* SECTION 1: THE PROBLEM */
+  .problem-section {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 24px 30px;
+  }
+  .problem-text {
+    font-size: 18.5px;
+    line-height: 1.6;
+    color: #2D4A3E;
+    font-weight: 500;
+  }
+  .problem-text strong {
+    color: #0B4636;
+    font-weight: 800;
+  }
+  .problem-img-wrap {
+    width: 100%;
+    height: 200px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #0B4636;
+    background: #EAE3D2;
+    box-shadow: 3px 3px 0 #0B4636;
+    position: relative;
+  }
+  .problem-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .problem-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(11, 70, 54, 0.9);
+    color: #FFFDF9;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* MIDDLE SECTION: 4 LAYERS vs HOW IT WORKS */
+  .middle-grid {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex: 1;
+  }
+
+  /* 4 LAYERS ARCHITECTURE */
+  .timeline-container {
+    position: relative;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100% - 50px);
+  }
+  .timeline-line {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    bottom: 30px;
+    width: 4px;
+    background: #D98829;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+  .layer-node {
+    position: relative;
+    z-index: 2;
+    border-radius: 999px;
+    padding: 16px 24px;
+    text-align: center;
+    border: 2.5px solid #0B4636;
+    box-shadow: 0 4px 0 #0B4636;
+  }
+  .layer-node::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    background: #D98829;
+    border: 2.5px solid #FFFDF9;
+    border-radius: 50%;
+  }
+  .layer-node:first-child::before { display: none; }
+
+  .node-green {
+    background: #0B4636;
+    color: #FFFFFF;
+  }
+  .node-ochre {
+    background: #D98829;
+    color: #FFFFFF;
+  }
+  .node-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .node-desc {
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.94;
+  }
+
+  /* HOW LIBRASENSE WORKS */
+  .how-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .how-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .step-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid #0B4636;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #FFFDF9;
+    color: #0B4636;
+    font-size: 20px;
+    box-shadow: 2px 2px 0 #0B4636;
+  }
+  .step-content {
+    flex: 1;
+  }
+  .step-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0B4636;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .step-text {
+    font-size: 13.5px;
+    color: #2D4A3E;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  /* Central device visual with ripples */
+  .device-showcase {
+    position: relative;
+    text-align: center;
+    padding: 18px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .ripple-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 2.5px solid rgba(13, 148, 136, 0.25);
+    pointer-events: none;
+  }
+  .rc-1 { width: 380px; height: 210px; }
+  .rc-2 { width: 500px; height: 270px; border-color: rgba(13, 148, 136, 0.15); }
+  .device-mockup {
+    position: relative;
+    z-index: 2;
+    width: 380px;
+    background: #111E2E;
+    border-radius: 12px;
+    padding: 10px 10px 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    border: 2px solid #1E293B;
+  }
+  .device-screen {
+    width: 100%;
+    height: 180px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .device-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .device-base {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 7px;
+    background: #64748B;
+    border-radius: 0 0 5px 5px;
+  }
+
+  /* BOTTOM SECTION: TEAM vs THANKS/EXPO */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* TEAM CARD */
+  .team-members {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    text-align: center;
+    margin-top: 14px;
+    margin-bottom: 12px;
+  }
+  .avatar-circle {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #D8CFB4;
+    margin: 0 auto 10px;
+    border: 2.5px solid #0B4636;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0B4636;
+    box-shadow: 2.5px 2.5px 0 #0B4636;
+  }
+  .member-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0B4636;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .member-role {
+    font-size: 10.5px;
+    color: #64748B;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* EXPO / THANKS CARD */
+  .thanks-header {
+    margin-bottom: 16px;
+  }
+  .thanks-role {
+    font-size: 12.5px;
+    color: #64748B;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .lecturer-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0B4636;
+    margin-bottom: 3px;
+  }
+  .lecturer-sub {
+    font-size: 12px;
+    color: #2D4A3E;
+    font-weight: 500;
+  }
+
+  /* QR CODE PAIR IN BOTTOM RIGHT */
+  .qr-pair {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 2px dashed #CBD5E1;
+  }
+  .qr-card-item {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .qr-img-box {
+    width: 96px;
+    height: 96px;
+    background: #FFFFFF;
+    border: 2.5px solid #0B4636;
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 2.5px 2.5px 0 #0B4636;
+    margin-bottom: 8px;
+  }
+  .qr-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .qr-action-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #0B4636;
+  }
+  .qr-action-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: #D98829;
+  }
+
+  .accent-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 6px 0;
+    color: #D98829;
+    font-size: 12px;
+  }
+  .accent-divider::before, .accent-divider::after {
+    content: "";
+    height: 1px;
+    background: #0B4636;
+    flex: 1;
+    opacity: 0.3;
+  }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header-section">
+    <h1 class="brand-title">LIBRASENSE</h1>
+    <div class="banner-pill">SMART MICROCLIMATE & ACOUSTIC PRESERVATION</div>
+  </div>
+
+  <!-- THE PROBLEM -->
+  <div class="card-frame problem-section">
+    <div>
+      <h2 class="section-heading">THE PROBLEM</h2>
+      <p class="problem-text">
+        Library microclimates shift silently: <strong>humidity spikes</strong>, <strong>temperature swings</strong>, and <strong>acoustic disturbances</strong> threaten irreplaceable book collections and student focus. Conventional manual inspection is slow, reactive, and leaves unmonitored blind spots across multi-room facilities.
+      </p>
+    </div>
+    <div class="problem-img-wrap">
+      <img src="maket-fisik.jpeg" alt="Maket Fisik Perpustakaan LibraSense">
+      <div class="problem-badge">Maket Fisik 3 Ruangan</div>
+    </div>
+  </div>
+
+  <!-- MIDDLE GRID: 4 LAYERS vs HOW IT WORKS -->
+  <div class="middle-grid">
+
+    <!-- 4 LAYERS ARCHITECTURE -->
+    <div class="card-frame">
+      <h2 class="section-heading">4 LAYERS ARCHITECTURE</h2>
+      
+      <div class="timeline-container">
+        <div class="timeline-line"></div>
+
+        <!-- Layer 4 -->
+        <div class="layer-node node-green">
+          <div class="node-title">APPLICATION LAYER</div>
+          <div class="node-desc">Alpine.js Web Dashboard & SVG Floorplan</div>
+        </div>
+
+        <!-- Layer 3 -->
+        <div class="layer-node node-ochre">
+          <div class="node-title">SERVICES LAYER</div>
+          <div class="node-desc">Go 1.26 Decision Engine & SQLite WAL</div>
+        </div>
+
+        <!-- Layer 2 -->
+        <div class="layer-node node-green">
+          <div class="node-title">NETWORK LAYER</div>
+          <div class="node-desc">Cloudflare Zero Trust JWT & Bearer Auth</div>
+        </div>
+
+        <!-- Layer 1 -->
+        <div class="layer-node node-ochre">
+          <div class="node-title">PHYSICAL LAYER</div>
+          <div class="node-desc">ESP32 &middot; 3x DHT11 &middot; 3x KY-037 &middot; Fan Relay</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW LIBRASENSE WORKS -->
+    <div class="card-frame how-container">
+      <h2 class="section-heading">HOW LIBRASENSE WORKS</h2>
+
+      <!-- Step 1 -->
+      <div class="how-step">
+        <div class="step-icon">💡</div>
+        <div class="step-content">
+          <div class="step-title">01. Sensors Detect</div>
+          <div class="step-text">DHT11 digital sensors and analog KY-037 peak-to-peak sound modules continuously sample each zone every 5 seconds.</div>
+        </div>
+      </div>
+
+      <!-- Device Showcase with Ripple Waves -->
+      <div class="device-showcase">
+        <div class="ripple-circle rc-1"></div>
+        <div class="ripple-circle rc-2"></div>
+        <div class="device-mockup">
+          <div class="device-screen">
+            <img src="floorplan-cropped.png" alt="Live SVG Floorplan">
+          </div>
+          <div class="device-base"></div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="how-step">
+        <div class="step-icon">☁️</div>
+        <div class="step-content">
+          <div class="step-title">02. Data Syncs Securely</div>
+          <div class="step-text">ESP32 dumb node transmits encrypted JSON payloads via HTTPS to the central Go backend over Bearer token auth.</div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="how-step">
+        <div class="step-icon">🔔</div>
+        <div class="step-content">
+          <div class="step-title">03. Alerts in Real Time</div>
+          <div class="step-text">Central engine triggers fan relay hysteresis on heat, pulses SVG sound ripples, and logs historical WAL database trends.</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM GRID: MEET THE TEAM vs SPECIAL THANKS & EXPO -->
+  <div class="bottom-grid">
+
+    <!-- MEET THE TEAM -->
+    <div class="card-frame">
+      <h2 class="section-heading">MEET THE TEAM</h2>
+      <div class="team-members">
+        <!-- Member 1 -->
+        <div>
+          <div class="avatar-circle">AI</div>
+          <div class="member-name">Arsyadi Indra H.P</div>
+          <div class="member-role">System Architect</div>
+        </div>
+        <!-- Member 2 -->
+        <div>
+          <div class="avatar-circle">AM</div>
+          <div class="member-name">Aas Monika</div>
+          <div class="member-role">Hardware & Sensing</div>
+        </div>
+        <!-- Member 3 -->
+        <div>
+          <div class="avatar-circle">AW</div>
+          <div class="member-name">Archhie Wijaya D.</div>
+          <div class="member-role">Backend & Network</div>
+        </div>
+        <!-- Member 4 -->
+        <div>
+          <div class="avatar-circle">AF</div>
+          <div class="member-name">Ahmad Fauzan</div>
+          <div class="member-role">UI/UX & Testing</div>
+        </div>
+      </div>
+      <div class="accent-divider">✦ ✦ ✦</div>
+      <div style="text-align: center; font-size: 11.5px; font-weight: 700; color: #0B4636; text-transform: uppercase; letter-spacing: 1px;">
+        Kelompok 31: Sumber Etanol &middot; Kelas IF-E UPN "Veteran" Yogyakarta
+      </div>
+    </div>
+
+    <!-- SPECIAL THANKS & EXPO RATING -->
+    <div class="card-frame">
+      <h2 class="section-heading">SPECIAL THANKS & EXPO</h2>
+      <div class="thanks-header">
+        <div class="thanks-role">Dosen Pengampu Praktikum:</div>
+        <div class="lecturer-name">Dr. Awang Hendrianto Pratomo, S.T., M.T.</div>
+        <div class="lecturer-sub">Program Studi Informatika &middot; Jurusan Informatika FTI UPNYK</div>
+      </div>
+
+      <!-- QR Codes: Video Demo, Rate Project, Source Code -->
+      <div class="qr-pair">
+        <!-- QR 1: Video Demo -->
+        <div class="qr-card-item">
+          <div class="qr-img-box">
+            <img src="qr-youtube.svg" alt="QR Video Demo">
+          </div>
+          <div class="qr-action-label">Video Demo</div>
+          <div class="qr-action-sub">youtu.be/uY54qjcMkMg</div>
+        </div>
+
+        <!-- QR 2: Mandatory Expo Rating -->
+        <div class="qr-card-item">
+          <div class="qr-img-box" style="border-color: #D98829; background: #FFF7ED;">
+            <img src="qr-penilaian-expo.png" alt="QR Penilaian Pengunjung">
+          </div>
+          <div class="qr-action-label" style="color: #D98829;">Rate Project</div>
+          <div class="qr-action-sub" style="font-weight: 800;">bit.ly/EXPOIOT26</div>
+        </div>
+
+        <!-- QR 3: GitHub Repo -->
+        <div class="qr-card-item">
+          <div class="qr-img-box">
+            <img src="qr-github.svg" alt="QR GitHub">
+          </div>
+          <div class="qr-action-label">Source Code</div>
+          <div class="qr-action-sub">github.com/...</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>
