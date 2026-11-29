@@ -19,16 +19,23 @@ Sistem pemantauan lingkungan perpustakaan waktu-nyata (real-time) berbasis IoT u
 
 ---
 
-## Visualisasi Denah Maket Interaktif
+## Visualisasi Maket Fisik & Denah Interaktif
 
-Panel LibraSense dilengkapi denah vektor SVG presisi tinggi yang mereplikasi maket fisik kardus 3 ruangan:
-- **Ruang Utama (Ruang Baca)**: Dilengkapi rak buku, meja baca, dan kursi belajar.
-- **Ruang Rak Buku 1 dan 2**: Dua ruangan khusus penyimpanan koleksi buku.
-- **Live Telemetry HUD**: Setiap ruangan menampilkan suhu, kelembapan, status kebisingan secara langsung, dan merespons kondisi anomali (peringatan berisik atau suhu panas) secara visual.
+Sistem LibraSense dirancang berbasis maket fisik 3 ruangan (Ruang Utama/Baca, Ruang Rak Buku 1, dan Ruang Rak Buku 2) dengan antarmuka denah vektor SVG yang mereplikasi tata letak ruangan secara presisi:
 
 <div align="center">
-  <img src="docs/assets/denah-maket.png" alt="Denah Maket Perpustakaan LibraSense" width="85%" style="border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
-  <p><em>Representasi visual denah maket perpustakaan dengan overlay telemetri per ruangan</em></p>
+  <table>
+    <tr>
+      <td width="50%" align="center">
+        <img src="docs/assets/maket-fisik.jpeg" alt="Maket Fisik Perpustakaan LibraSense" style="border-radius: 8px;" />
+        <br/><em>Maket fisik kardus 3 ruangan dan kompartemen perangkat</em>
+      </td>
+      <td width="50%" align="center">
+        <img src="docs/assets/floorplan-cropped.png" alt="Denah Vektor SVG Maket LibraSense" style="border-radius: 8px;" />
+        <br/><em>Denah vektor SVG interaktif dengan live telemetry HUD</em>
+      </td>
+    </tr>
+  </table>
 </div>
 
 <br/>
@@ -185,6 +192,15 @@ Panduan operasional dan manajemen unit systemd dapat dilihat pada [deploy/README
 
 ---
 
+## Poster & Media Demonstrasi
+
+- **Video Demonstrasi Proyek:** [YouTube (Kelompok 31 IF-E)](https://youtu.be/uY54qjcMkMg)
+- **Live Web Dashboard:** [librasense.go4.my.id](https://librasense.go4.my.id/)
+- **Form Penilaian Pengunjung Expo IoT:** [bit.ly/EXPOIOT26](http://bit.ly/EXPOIOT26)
+- **Poster Pameran (A3 Portrait):** [docs/assets/poster-a3.pdf](docs/assets/poster-a3.pdf) (Vektor Siap Cetak) | [docs/assets/poster-a3.png](docs/assets/poster-a3.png) (PNG)
+
+---
+
 <div align="center">
-  <sub>Dikembangkan untuk Proyek Sistem IoT Pemantauan Lingkungan Perpustakaan.</sub>
+  <sub>Dikembangkan oleh Kelompok 31 (Sumber Etanol) &middot; Kelas IF-E &middot; UPN "Veteran" Yogyakarta &middot; 2026</sub>
 </div>
