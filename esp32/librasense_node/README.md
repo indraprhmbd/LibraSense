@@ -8,7 +8,7 @@ Versi 3.2.0. Mikrokontroler hanya membaca sensor, mengirim telemetri, dan menjal
 2. Pasang library `DHT sensor library` by Adafruit dan `Adafruit Unified Sensor`.
 3. Salin `secrets.example.h` menjadi `secrets.h`, lalu isi:
    - `LIBRASENSE_WIFI_SSID`, `LIBRASENSE_WIFI_PASS` untuk WiFi utama.
-   - `LIBRASENSE_WIFI_SSID2`, `LIBRASENSE_WIFI_PASS2`, `LIBRASENSE_WIFI_SSID3`, `LIBRASENSE_WIFI_PASS3` bila perlu cadangan. Boleh dikosongkan.
+   - `LIBRASENSE_WIFI_SSID2`, `LIBRASENSE_WIFI_PASS2`, `LIBRASENSE_WIFI_SSID3`, `LIBRASENSE_WIFI_PASS3` bila perlu cadangan. Boleh dikosongkan dengan `""` atau `-`.
    - `LIBRASENSE_API_BASE`, `LIBRASENSE_DEVICE_ID`, `LIBRASENSE_DEVICE_TOKEN`.
 4. Semua WiFi harus 2,4 GHz. ESP32 tidak punya radio 5 GHz.
 5. `secrets.h` tidak boleh di-commit.

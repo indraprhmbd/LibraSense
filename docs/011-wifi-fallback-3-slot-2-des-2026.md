@@ -26,7 +26,7 @@ Firmware 3.1.1 hanya menyimpan satu SSID di Preferences dengan kunci `ws` dan `w
 |---|---|
 | `WIFI_SLOTS` | 3 slot, konstanta `WIFI_CONNECT_MS` 8000, `WIFI_RETRY_MS` 5000, `WIFI_AP_RETRY_MS` 300000, `WIFI_PORTAL_AFTER_ROUNDS` 2 |
 | `wifiSsid[]`, `wifiPass[]` | Array tiga slot, nilai awal dari `secrets.h` |
-| `loadSettings()` | Memuat `ws0/wp0` sampai `ws2/wp2`, migrasi dari `ws/wp`, trim SSID, slot 1 tidak boleh kosong |
+| `loadSettings()` | Memuat `ws0/wp0` sampai `ws2/wp2`, migrasi dari `ws/wp`, trim SSID, slot 1 tidak boleh kosong, nilai `-` atau `--` dianggap kosong |
 | `wifiAttemptAll()` | Mencoba tiap slot berurutan, menampilkan `Coba WiFi N` di LCD, menguras `portal.handleClient()` selama menunggu |
 | `onWifiConnected()` | Mengisi `deviceIp`, `wifiMode` menjadi `WiFi 1` sampai `WiFi 3`, mematikan AP dan portal, reset `wifiRounds` |
 | `connectWifi()` | Penjadwalan ulang 5 detik saat STA, 5 menit saat portal aktif, membuka portal setelah 2 putaran gagal |

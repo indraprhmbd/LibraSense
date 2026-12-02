@@ -216,6 +216,7 @@ void loadSettings() {
     wifiSsid[i] = prefs.getString(keyS.c_str(), ssidDefaults[i]);
     wifiPass[i] = prefs.getString(keyP.c_str(), passDefaults[i]);
     wifiSsid[i].trim();
+    if (wifiSsid[i] == "-" || wifiSsid[i] == "--") { wifiSsid[i] = ""; }
   }
 
   if (wifiSsid[0].length() == 0) { wifiSsid[0] = WIFI_SSID_DEFAULT; }
@@ -739,6 +740,7 @@ void registerPortalRoutes() {
       if (portal.hasArg(ssidKey)) { ssid = portal.arg(ssidKey); }
       if (portal.hasArg(passKey)) { pass = portal.arg(passKey); }
       ssid.trim();
+      if (ssid == "-" || ssid == "--") { ssid = ""; }
       prefs.putString(("ws" + String(i)).c_str(), ssid);
       prefs.putString(("wp" + String(i)).c_str(), pass);
     }
