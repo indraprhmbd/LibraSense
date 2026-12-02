@@ -15,6 +15,10 @@
 // GPIO12 is avoided on purpose: it is the MTDI strapping pin.
 // GPIO34 to 39 are input only, so they never drive the relay or buzzers.
 //
+// WiFi: three saved SSIDs in NVS, tried in order. When all fail the device
+// opens the AP portal and keeps retrying STA in the background, so a venue
+// network that appears late still gets picked up without a reboot.
+//
 // Copy secrets.example.h to secrets.h and fill it in before flashing.
 
 #include <WiFi.h>
@@ -27,11 +31,31 @@
 #include <time.h>
 #include "secrets.h"
 
-#define FIRMWARE_VERSION "3.1.1"
+#ifndef LIBRASENSE_WIFI_SSID2
+#define LIBRASENSE_WIFI_SSID2 ""
+#endif
+#ifndef LIBRASENSE_WIFI_PASS2
+#define LIBRASENSE_WIFI_PASS2 ""
+#endif
+#ifndef LIBRASENSE_WIFI_SSID3
+#define LIBRASENSE_WIFI_SSID3 ""
+#endif
+#ifndef LIBRASENSE_WIFI_PASS3
+#define LIBRASENSE_WIFI_PASS3 ""
+#endif
+
+#define FIRMWARE_VERSION "3.2.0"
 #define META_SCHEMA 1
 #define POLL_DEFAULT_MS 5000
 #define POLL_MIN_MS 5000
 #define POLL_MAX_MS 60000
+
+// WiFi fallback: tries every saved slot, then opens the AP portal.
+#define WIFI_SLOTS 3
+#define WIFI_CONNECT_MS 8000
+#define WIFI_RETRY_MS 5000
+#define WIFI_AP_RETRY_MS 300000UL
+#define WIFI_PORTAL_AFTER_ROUNDS 2
 
 // Three monitored rooms: one reading room and two rack rooms.
 #define RACK_COUNT 3
@@ -78,8 +102,8 @@ DHT dht[RACK_COUNT] = {
   DHT(DHT_PIN[2], DHTTYPE),
 };
 
-String wifiSsid = WIFI_SSID_DEFAULT;
-String wifiPass = WIFI_PASS_DEFAULT;
+String wifiSsid[WIFI_SLOTS] = {WIFI_SSID_DEFAULT, LIBRASENSE_WIFI_SSID2, LIBRASENSE_WIFI_SSID3};
+String wifiPass[WIFI_SLOTS] = {WIFI_PASS_DEFAULT, LIBRASENSE_WIFI_PASS2, LIBRASENSE_WIFI_PASS3};
 String deviceIp;
 String wifiMode;
 
@@ -100,6 +124,10 @@ unsigned long buzzerUntil = 0;
 int buzzerIndex = -1;
 unsigned long rebootAt = 0;
 bool apMode    = false;
+bool portalActive = false;
+bool hasWifiTried = false;
+uint8_t wifiSlot = 0;
+uint8_t wifiRounds = 0;
 bool metaSent  = false;
 uint32_t pushCount = 0;
 
@@ -172,8 +200,25 @@ uint8_t findLcd() {
 // ---------- preferences (wifi only) ----------
 void loadSettings() {
   prefs.begin("perpus", false);
-  wifiSsid = prefs.getString("ws", WIFI_SSID_DEFAULT);
-  wifiPass  = prefs.getString("wp", WIFI_PASS_DEFAULT);
+
+  // Migrate the single-slot layout from firmware 3.1.x into slot 1.
+  if (!prefs.isKey("ws0") && prefs.isKey("ws")) {
+    prefs.putString("ws0", prefs.getString("ws", ""));
+    prefs.putString("wp0", prefs.getString("wp", ""));
+  }
+
+  const char *ssidDefaults[WIFI_SLOTS] = {WIFI_SSID_DEFAULT, LIBRASENSE_WIFI_SSID2, LIBRASENSE_WIFI_SSID3};
+  const char *passDefaults[WIFI_SLOTS] = {WIFI_PASS_DEFAULT, LIBRASENSE_WIFI_PASS2, LIBRASENSE_WIFI_PASS3};
+
+  for (uint8_t i = 0; i < WIFI_SLOTS; i++) {
+    const String keyS = "ws" + String(i);
+    const String keyP = "wp" + String(i);
+    wifiSsid[i] = prefs.getString(keyS.c_str(), ssidDefaults[i]);
+    wifiPass[i] = prefs.getString(keyP.c_str(), passDefaults[i]);
+    wifiSsid[i].trim();
+  }
+
+  if (wifiSsid[0].length() == 0) { wifiSsid[0] = WIFI_SSID_DEFAULT; }
 }
 
 // ---------- outputs ----------
@@ -568,57 +613,139 @@ void pushReadings() {
 }
 
 // ---------- WiFi ----------
-void connectWifi() {
-  if (WiFi.status() == WL_CONNECTED) { return; }
-  if (millis() - lastWifiTry < 5000) { return; }
-  lastWifiTry = millis();
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-  const unsigned long started = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - started < 8000) { delay(100); }
-  if (WiFi.status() == WL_CONNECTED) {
-    deviceIp = WiFi.localIP().toString();
-    wifiMode = "WiFi";
-    pushFailCount = 0;
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
-    Serial.printf("WiFi tersambung: %s\n", deviceIp.c_str());
-  } else {
-    Serial.println("WiFi gagal, mencoba lagi");
+void onWifiConnected(uint8_t slot) {
+  deviceIp = WiFi.localIP().toString();
+  wifiSlot = slot;
+  wifiMode = "WiFi " + String(slot + 1);
+  pushFailCount = 0;
+  wifiRounds = 0;
+  configTime(0, 0, "pool.ntp.org", "time.google.com");
+
+  if (portalActive) {
+    portal.stop();
+    portalActive = false;
+    WiFi.softAPdisconnect(false);
+    apMode = false;
+    WiFi.mode(WIFI_STA);
   }
+
+  Serial.printf("WiFi tersambung slot %u: %s\n", (unsigned)(slot + 1), deviceIp.c_str());
+}
+
+bool wifiAttemptAll() {
+  WiFi.mode(apMode ? WIFI_AP_STA : WIFI_STA);
+  WiFi.setAutoReconnect(true);
+
+  bool anySlot = false;
+  for (uint8_t i = 0; i < WIFI_SLOTS; i++) {
+    if (wifiSsid[i].length() == 0) { continue; }
+    anySlot = true;
+
+    if (lcdOK) {
+      char line[17];
+      snprintf(line, sizeof(line), "Coba WiFi %u", (unsigned)(i + 1));
+      lcd.line(1, line);
+    }
+
+    WiFi.begin(wifiSsid[i].c_str(), wifiPass[i].c_str());
+    const unsigned long started = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - started < WIFI_CONNECT_MS) {
+      delay(50);
+      if (portalActive) { portal.handleClient(); }
+    }
+
+    if (WiFi.status() == WL_CONNECTED) {
+      onWifiConnected(i);
+      return true;
+    }
+
+    Serial.printf("WiFi slot %u gagal: %s\n", (unsigned)(i + 1), wifiSsid[i].c_str());
+    WiFi.disconnect(false, false);
+    delay(50);
+  }
+
+  if (!anySlot) { Serial.println("Tidak ada SSID tersimpan"); }
+  return false;
 }
 
 void startPortal() {
+  if (!portalActive) {
+    portalActive = true;
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAP(AP_SSID, AP_PASS);
+    portal.begin();
+    Serial.printf("Portal konfigurasi: http://%s\n", WiFi.softAPIP().toString().c_str());
+  }
   apMode = true;
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP(AP_SSID, AP_PASS);
   deviceIp = WiFi.softAPIP().toString();
-  wifiMode  = "Access Point";
+  wifiMode = "Access Point";
+}
 
+void connectWifi() {
+  if (WiFi.status() == WL_CONNECTED) { return; }
+
+  const unsigned long now = millis();
+  if (hasWifiTried) {
+    const unsigned long waitMs = apMode ? WIFI_AP_RETRY_MS : WIFI_RETRY_MS;
+    if (now - lastWifiTry < waitMs) { return; }
+  }
+  hasWifiTried = true;
+  lastWifiTry = now;
+
+  if (wifiAttemptAll()) { return; }
+
+  wifiRounds++;
+  Serial.printf("Semua slot WiFi gagal, putaran %u\n", (unsigned)wifiRounds);
+  if (!apMode && wifiRounds >= WIFI_PORTAL_AFTER_ROUNDS) { startPortal(); }
+}
+
+void registerPortalRoutes() {
   portal.on("/", HTTP_GET, []() {
     String page = F("<!DOCTYPE html><html lang=\"id\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-                    "<title>LibraSense</title><style>body{font-family:system-ui;max-width:420px;margin:32px auto;padding:0 16px}"
-                    "input,button{width:100%;padding:10px;margin:6px 0;font:inherit}button{background:#0f766e;color:#fff;border:0;border-radius:8px}"
-                    "label{font-size:.85rem;color:#555}</style><h1>LibraSense</h1>"
-                    "<form method=\"post\" action=\"/save\"><label>Nama WiFi</label><input name=\"ssid\" required>"
-                    "<label>Sandi WiFi</label><input name=\"pass\" type=\"password\">"
-                    "<button>Simpan dan mulai ulang</button></form></html>");
+                    "<title>LibraSense</title><style>body{font-family:system-ui;max-width:460px;margin:32px auto;padding:0 16px}"
+                    "input,button{width:100%;padding:10px;margin:6px 0;font:inherit;box-sizing:border-box}"
+                    "button{background:#0f766e;color:#fff;border:0;border-radius:8px}"
+                    "label{font-size:.85rem;color:#555}h2{font-size:1rem;margin:20px 0 4px}"
+                    ".hint{font-size:.85rem;color:#666}</style><h1>LibraSense</h1>"
+                    "<p class=\"hint\">Status: ");
+    page += wifiMode;
+    page += F(" | ");
+    page += deviceIp;
+    page += F("</p><p class=\"hint\">Isi sampai tiga jaringan. Perangkat mencoba berurutan. Hanya 2,4 GHz. "
+              "Kosongkan slot cadangan bila tidak dipakai.</p>"
+              "<form method=\"post\" action=\"/save\">"
+              "<h2>WiFi 1 (utama)</h2><label>Nama WiFi</label><input name=\"ssid1\" required>"
+              "<label>Sandi</label><input name=\"pass1\" type=\"password\">"
+              "<h2>WiFi 2 (cadangan)</h2><label>Nama WiFi</label><input name=\"ssid2\">"
+              "<label>Sandi</label><input name=\"pass2\" type=\"password\">"
+              "<h2>WiFi 3 (cadangan)</h2><label>Nama WiFi</label><input name=\"ssid3\">"
+              "<label>Sandi</label><input name=\"pass3\" type=\"password\">"
+              "<button>Simpan dan mulai ulang</button></form></html>");
     portal.send(200, "text/html", page);
   });
 
   portal.on("/save", HTTP_POST, []() {
-    if (portal.hasArg("ssid") && portal.arg("ssid").length() > 0) {
-      prefs.begin("perpus", false);
-      prefs.putString("ws", portal.arg("ssid"));
-      prefs.putString("wp", portal.arg("pass"));
-      portal.send(200, "text/html", "<p>Pengaturan disimpan. Perangkat akan mulai ulang.</p>");
-      rebootAt = millis() + 800;
-    } else {
-      portal.send(400, "text/plain", "SSID wajib diisi");
+    if (!portal.hasArg("ssid1") || portal.arg("ssid1").length() == 0) {
+      portal.send(400, "text/plain", "WiFi 1 wajib diisi");
+      return;
     }
-  });
 
-  portal.begin();
-  Serial.printf("Portal konfigurasi: http://%s\n", deviceIp.c_str());
+    prefs.begin("perpus", false);
+    for (uint8_t i = 0; i < WIFI_SLOTS; i++) {
+      const String ssidKey = "ssid" + String(i + 1);
+      const String passKey = "pass" + String(i + 1);
+      String ssid = "";
+      String pass = "";
+      if (portal.hasArg(ssidKey)) { ssid = portal.arg(ssidKey); }
+      if (portal.hasArg(passKey)) { pass = portal.arg(passKey); }
+      ssid.trim();
+      prefs.putString(("ws" + String(i)).c_str(), ssid);
+      prefs.putString(("wp" + String(i)).c_str(), pass);
+    }
+
+    portal.send(200, "text/html", "<p>Pengaturan disimpan. Perangkat akan mulai ulang.</p>");
+    rebootAt = millis() + 800;
+  });
 }
 
 // ---------- lifecycle ----------
@@ -643,33 +770,26 @@ void setup() {
   if (lcdAddr) {
     lcdOK = true;
     lcd.begin(lcdAddr);
-    lcd.line(0, "LibraSense 3.1");
+    lcd.line(0, "LibraSense 3.2");
     lcd.line(1, "Menyambung WiFi");
   }
 
+  registerPortalRoutes();
+
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
 
-  const unsigned long started = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - started < 15000) { delay(150); }
-
-  if (WiFi.status() == WL_CONNECTED) {
-    deviceIp = WiFi.localIP().toString();
-    wifiMode  = "WiFi";
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
-    Serial.printf("WiFi tersambung: %s\n", deviceIp.c_str());
-  } else {
+  const bool wifiOK = wifiAttemptAll();
+  hasWifiTried = true;
+  lastWifiTry = millis();
+  if (!wifiOK) {
     startPortal();
   }
 }
 
 void loop() {
-  if (apMode) {
-    portal.handleClient();
-  } else {
-    connectWifi();
-  }
+  if (portalActive) { portal.handleClient(); }
+  connectWifi();
 
   if (rebootAt > 0 && millis() >= rebootAt) { ESP.restart(); }
 
@@ -687,7 +807,7 @@ void loop() {
     driveOutputs();
   }
 
-  if (!apMode && now - lastPush >= pushInterval() && WiFi.status() == WL_CONNECTED) {
+  if (now - lastPush >= pushInterval() && WiFi.status() == WL_CONNECTED) {
     lastPush = now;
     pushReadings();
   }

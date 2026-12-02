@@ -62,6 +62,9 @@ Sistem LibraSense dirancang berbasis maket fisik 3 ruangan (Ruang Utama/Baca, Ru
   - Endpoint panel (`/api/*`) diamankan verifikasi **Cloudflare Access JWT (Zero Trust)**.
 - **Denah Maket Reaktif**:
   - Status lantai ruangan otomatis berubah warna dan memunculkan badge peringatan saat suhu atau kebisingan melewati ambang batas.
+- **WiFi Fallback Tiga Slot**:
+  - Perangkat menyimpan tiga SSID dan mencoba berurutan, lalu membuka portal AP dengan mode AP+STA bila semuanya gagal.
+  - Portal tetap aktif sementara STA mencoba ulang tiap 5 menit, sehingga alat pulih sendiri saat jaringan venue baru hidup tanpa reboot.
 
 ---
 

@@ -79,6 +79,14 @@
       "title": "Gelombang dan riak kebisingan pada denah",
       "status": "done",
       "summary": "Strip kebisingan pada HUD menjadi gelombang sinus bergeser dengan amplitudo dari noiseAmp(). Tiap ruang menampilkan tiga riak konsentris seperti air yang dipotong dinding ruang. Warna dan tempo berubah saat berisik. Animasi dimatikan pada prefers-reduced-motion."
+    },
+    {
+      "id": "011",
+      "date": "2026-12-02",
+      "file": "011-wifi-fallback-3-slot-2-des-2026.md",
+      "title": "WiFi fallback tiga slot dan portal AP_STA",
+      "status": "in-progress",
+      "summary": "Firmware 3.2.0 menyimpan tiga SSID di NVS, mencoba berurutan, migrasi kunci ws/wp lama, portal tiga slot dalam mode AP_STA, dan retry STA tiap 5 menit sehingga alat pulih sendiri saat jaringan expo baru hidup. Lolos compile, belum diuji di perangkat."
     }
   ]
 }
