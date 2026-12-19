@@ -11,4 +11,9 @@
 esp32/**/secrets.h
 tools/dbprobe/
 
+# Dokumen laporan tidak untuk repo publik
+Laporan_*.docx
+Laporan_*.pdf
+~$*.docx
+
 
