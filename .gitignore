@@ -16,4 +16,7 @@ Laporan_*.docx
 Laporan_*.pdf
 ~$*.docx
 
+# Agent skill lokal, tidak untuk repo publik
+.agents/skills/
+
 
